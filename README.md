@@ -9,6 +9,7 @@ The repository includes conventional CSV parsers as well as three LLM-based pars
 
 ## Setup
 
+Python 3.12 (the paper's results were produced with Python 3.12.3).
 
 ```bash
 python3 -m venv .venv
@@ -18,6 +19,23 @@ pip install -r requirements.txt
 
 Commands below assume you are in the repository root with the virtual
 environment activated.
+
+
+## Reproducing the paper
+
+All outputs behind the paper are stored in `results/`, so the tables and the
+heatmap can be rebuilt without any LLM calls:
+
+```bash
+python evaluate.py --dataset csv_storm --cached-only   # re-aggregate stored per-file results
+python paper_results/make_tables.py                    # print Tables 1 and 2
+python eval/make_heatmap.py                            # write eval/CIDR_plots/error_heatmap.png
+```
+
+The classical baselines can be rerun from scratch for free with
+`bash scripts/run_classical_baselines_on_csvstorm.sh --regenerate`; rerunning the
+LLM systems (below) costs money and will not reproduce their numbers exactly.
+See [paper_results/](paper_results/) for the final tables.
 
 
 ## Run the whole Benchmark start to finish
@@ -120,6 +138,31 @@ Weighted scores use pollution frequencies from a government CSV survey and are
 only applicable for set of files used by the original Pollock paper.
 
 
-## Paper
+## Citation
 
-> **Publication:** [CSV Storm Paper, link to be added after submission](https://doi.org/REPLACE_WITH_DOI)
+```bibtex
+@inproceedings{neubauer2027agentic,
+  author    = {Luisa Neubauer and
+               Robin Sternberg and
+               Jan Kossmann and
+               Mihail Stoian and
+               Andreas Zimmerer and
+               Dominik Horn and
+               Pascal Pfeil and
+               Varun Pandey and
+               Johannes Th{\"u}rauf and
+               Alexander van Renen and
+               Andreas Kipf},
+  title     = {Agentic Parsing: Reading {CSV} Files the Way Humans Do},
+  booktitle = {Proceedings of the 17th Conference on Innovative
+               Data Systems Research (CIDR)},
+  year      = {2027},
+  address   = {Amsterdam, The Netherlands},
+  publisher = {www.cidrdb.org}
+}
+```
+
+
+## License
+
+MIT, see [LICENSE](LICENSE).
