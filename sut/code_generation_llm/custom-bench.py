@@ -21,14 +21,9 @@ parser.add_argument(
          "(default: skip already-processed files)",
 )
 parser.add_argument(
-    "--cheat",
-    action="store_true",
-    help="Load the ground-truth file from data/<dataset>/clean instead of using LLM repair",
-)
-parser.add_argument(
     "--llm-repair",
     action="store_true",
-    help="Deprecated/no-op: LLM repair is the default unless --cheat or --no-llm-repair is set",
+    help="Deprecated/no-op: LLM repair is the default unless --no-llm-repair is set",
 )
 parser.add_argument(
     "--no-llm-repair",
@@ -68,12 +63,8 @@ parser.add_argument(
     help="Dry-run: build all prompts and count tokens without calling the LLM",
 )
 args = parser.parse_args()
-if args.cheat and args.llm_repair:
-    parser.error("--cheat and --llm-repair cannot be used together")
-if args.cheat and args.no_llm_repair:
-    parser.error("--cheat already disables LLM repair")
 
-LLM_REPAIR = not args.cheat and not args.no_llm_repair
+LLM_REPAIR = not args.no_llm_repair
 LLM_SNIFF = not args.no_llm_sniff
 if args.model:
     os.environ["OPENAI_MODEL"] = args.model
@@ -93,10 +84,8 @@ else:
     sut = 'code_generation_llm'
 DATASET = os.environ.get('DATASET', 'polluted_files')
 IN_DIR = join(REPO_ROOT, 'data', DATASET, 'csv')
-CLEAN_DIR = join(REPO_ROOT, 'data', DATASET, 'clean')
 OUT_DIR = join(REPO_ROOT, 'results', sut, DATASET, 'loading')
 TIME_DIR = join(REPO_ROOT, 'results', sut, DATASET)
-CHEAT = args.cheat
 LLM_CONTEXT_LINES = max(0, args.llm_context_lines)
 LLM_SAMPLE_ROWS = max(0, args.llm_sample_rows)
 
@@ -109,7 +98,7 @@ _cache_path = None if _disable_llm_cache else join(REPO_ROOT, 'results', sut, 'l
 configure_llm_cache(path=_cache_path, enabled=not _disable_llm_cache)
 configure_llm_dry_run(args.count_tokens)
 
-default_repetitions = 1 if (CHEAT or LLM_REPAIR) else 3
+default_repetitions = 1 if LLM_REPAIR else 3
 N_REPETITIONS = int(os.environ.get("N_REPETITIONS", default_repetitions))
 
 
@@ -184,12 +173,9 @@ for idx, file in enumerate(benchmark_files):
         error_message = None
         try:
             start = time.perf_counter()
-            clean_filepath = join(CLEAN_DIR, f)
             llm_sidecar = join(OUT_DIR, f + ".llm.jsonl")
             df, malformed = parse_csv_with_validation(
                 in_filepath,
-                clean_csv=clean_filepath,
-                cheat=CHEAT,
                 llm_repair=LLM_REPAIR,
                 llm_sniff=LLM_SNIFF,
                 sidecar_path=llm_sidecar,
@@ -202,8 +188,6 @@ for idx, file in enumerate(benchmark_files):
                 print(f"\t{len(malformed)} malformed row(s):")
                 for row in malformed:
                     print(f"\t  line {row['line_num']}: {row['reason']} — {row['raw']!r}")
-                if CHEAT:
-                    print("\t  cheat mode: loaded ground truth")
             df.to_csv(out_filepath, index=False)
             write_malformed_report(malformed_path, malformed=malformed)
             success = True

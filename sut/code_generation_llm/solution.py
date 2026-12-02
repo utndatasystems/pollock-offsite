@@ -712,8 +712,6 @@ def _read_csv_text(text: str) -> pd.DataFrame:
 
 def parse_csv_with_validation(
     csv_input: str,
-    clean_csv: str = None,
-    cheat: bool = False,
     llm_repair: bool = True,
     llm_sniff: bool = False,
     sidecar_path: str = None,
@@ -727,23 +725,11 @@ def parse_csv_with_validation(
     trace.write(
         "file_start",
         path=csv_input,
-        clean_csv=clean_csv,
-        cheat=cheat,
         llm_repair=llm_repair,
         llm_sniff=llm_sniff,
         llm_context_lines=llm_context_lines,
         llm_sample_rows=llm_sample_rows,
     )
-    if cheat and clean_csv:
-        dataframe = pd.read_csv(
-            clean_csv, dtype=str, keep_default_na=False, na_filter=False
-        )
-        trace.write(
-            "cheat_result", clean_csv=clean_csv, rows=len(dataframe),
-            columns=list(dataframe.columns)
-        )
-        return dataframe, []
-
     raw_text = Path(csv_input).read_text(encoding="utf-8-sig", errors="replace")
     analysis = _analyze_csv(raw_text)
     raw_rows = _parse_csv_text(raw_text, analysis.delimiter, analysis.quotechar)

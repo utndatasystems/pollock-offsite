@@ -39,7 +39,7 @@ def successful_csv(filepath):
 
 def header_record_cell_measures_csv(source_csv, loaded_csv, n_jobs=1, nrows=None):
     # Both files are parsed as normal comma-delimited CSV after conversion:
-    # source_csv is the expected clean file, loaded_csv is the SUT output.
+    # source_csv is the expected table, loaded_csv is the SUT output.
     if nrows is not None and nrows < 0:
         raise ValueError("nrows must be non-negative or None")
 
@@ -231,8 +231,8 @@ def _deleted_value_padding_column(path):
 
 def compare_files(source_csv, loaded_csv, n_jobs=1, origin_csv=None, row_order_invariant=False, nrows=None):
     # Both files are parsed as normal comma-delimited CSV after conversion:
-    # source_csv is the expected clean file, loaded_csv is the SUT output.
-    # The output is accepted if it matches the clean file as a whole, or (when
+    # source_csv is the expected table, loaded_csv is the SUT output.
+    # The output is accepted if it matches the expected table as a whole, or (when
     # origin_csv is given) the pre-pollution origin file as a whole -- never a mix
     # of the two, so once one version fits the output must match all of it.
     # row_order_invariant (optional) accepts the rows in any order.

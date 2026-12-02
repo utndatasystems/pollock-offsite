@@ -21,11 +21,6 @@ parser.add_argument(
          "(default: skip already-processed files)",
 )
 parser.add_argument(
-    "--cheat",
-    action="store_true",
-    help="Load the ground-truth file from data/<dataset>/clean instead of using LLM repair",
-)
-parser.add_argument(
     "--no-llm-repair",
     action="store_true",
     help="Disable LLM repair of malformed rows; skip rejected rows instead (dialect detection unaffected)",
@@ -87,8 +82,6 @@ parser.add_argument(
     help="Print each LLM prompt and response (dialect + repair) to the console",
 )
 args = parser.parse_args()
-if args.cheat and args.no_llm_repair:
-    parser.error("--cheat already disables LLM repair")
 if args.backend:
     os.environ["LLM_BACKEND"] = args.backend
 backend = os.environ.get(
@@ -110,7 +103,7 @@ if args.api_base:
             else f"{api_base}/chat/completions"
         )
 
-LLM_REPAIR = not args.cheat and not args.no_llm_repair
+LLM_REPAIR = not args.no_llm_repair
 LLM_DIALECT = not args.no_llm_dialect
 USE_CLEVERCSV = args.clevercsv
 USE_DUCKDB_SNIFF = args.duckdb_sniff
@@ -121,8 +114,7 @@ if not LLM_DIALECT and not (USE_CLEVERCSV or USE_DUCKDB_SNIFF):
                  "--duckdb-sniff so a dialect source remains")
 if backend != "ollama" and (LLM_REPAIR or LLM_DIALECT) and not os.environ.get("OPENAI_API_KEY"):
     parser.error("LLM calls are enabled by default and require OPENAI_API_KEY. Use --no-llm-dialect "
-                 "--no-llm-repair (with --clevercsv or --duckdb-sniff), or --cheat "
-                 "to avoid LLM calls.")
+                 "--no-llm-repair (with --clevercsv or --duckdb-sniff) to avoid LLM calls.")
 
 from utils import print
 from solution import (
@@ -146,10 +138,8 @@ elif USE_DUCKDB_SNIFF:
     sut += '_duckdb' if LLM_DIALECT else '_duckdb_only'
 DATASET = os.environ.get('DATASET', 'polluted_files')
 IN_DIR = join(REPO_ROOT, 'data', DATASET, 'csv')
-CLEAN_DIR = join(REPO_ROOT, 'data', DATASET, 'clean')
 OUT_DIR = join(REPO_ROOT, 'results', sut, DATASET, 'loading')
 TIME_DIR = join(REPO_ROOT, 'results', sut, DATASET)
-CHEAT = args.cheat
 LLM_CONTEXT_LINES = max(0, args.llm_context_lines)
 
 os.makedirs(IN_DIR, exist_ok=True)
@@ -166,7 +156,7 @@ _cache_path = None if _disable_llm_cache else join(REPO_ROOT, 'results', '_llm_c
 configure_llm_cache(path=_cache_path, enabled=not _disable_llm_cache)
 configure_llm_verbose(args.verbose)
 
-default_repetitions = 1 if (CHEAT or LLM_REPAIR) else 3
+default_repetitions = 1 if LLM_REPAIR else 3
 N_REPETITIONS = int(os.environ.get("N_REPETITIONS", default_repetitions))
 
 
@@ -280,12 +270,9 @@ for idx, file in enumerate(benchmark_files):
         error_message = None
         try:
             start = time.perf_counter()
-            clean_filepath = join(CLEAN_DIR, f)
             llm_sidecar = join(OUT_DIR, f + ".llm.jsonl")
             df, malformed = parse_csv_with_validation(
                 in_filepath,
-                clean_csv=clean_filepath, # only used with --cheat enabled which is not enabled in the benchmark run
-                cheat=CHEAT, # flag for hypothetical perfect repairs of the *identified* malformed rows, not enabled in benchmark runs
                 llm_repair=LLM_REPAIR,
                 llm_dialect=LLM_DIALECT,
                 use_clevercsv=USE_CLEVERCSV,
@@ -300,8 +287,6 @@ for idx, file in enumerate(benchmark_files):
                 print(f"\t{len(malformed)} malformed row(s):")
                 for row in malformed:
                     print(f"\t  line {row['line_num']}: {row['reason']} — {row['raw']!r}")
-                if CHEAT:
-                    print("\t  cheat mode: loaded ground truth")
             if df.empty and len(df.columns) == 0:
                 open(out_filepath, "w").close()
             else:

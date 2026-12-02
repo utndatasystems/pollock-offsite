@@ -75,7 +75,6 @@ def evaluate_single_file(
     result_root: str = "./results",
 ) -> dict:
     """Calculate soft Pollock metrics and strict correctness for one output."""
-    clean_path = f"data/{dataset}/clean/{filename}"
     manifest_path = f"data/{dataset}/ground_truth/{filename}/manifest.json"
     loaded_path = os.path.join(
         result_root, sut, dataset, "loading", f"{filename}_converted.csv"
@@ -92,15 +91,10 @@ def evaluate_single_file(
     try:
         success = int(metrics.successful_csv(loaded_path))
         result[f"{sut}_success"] = success
-        if success and os.path.exists(manifest_path):
+        if success:
             values, metric_ground_truth = metrics.best_ground_truth_measures(
                 manifest_path, loaded_path, n_jobs=n_jobs, nrows=nrows
             )
-        elif success:
-            values = metrics.header_record_cell_measures_csv(
-                clean_path, loaded_path, n_jobs=n_jobs, nrows=nrows
-            )
-            metric_ground_truth = "legacy_clean"
         else:
             values = (0.0,) * len(SIMILARITY_MEASURES)
             metric_ground_truth = None
@@ -112,25 +106,14 @@ def evaluate_single_file(
         errors.append("pollock_metrics: " + traceback.format_exc().strip())
 
     try:
-        if os.path.exists(manifest_path):
-            correct, strict_ground_truth = metrics.compare_ground_truths(
-                manifest_path,
-                loaded_path,
-                n_jobs=n_jobs,
-                origin_csv=origin_csv,
-                row_order_invariant=row_order_invariant,
-                nrows=nrows,
-            )
-        else:
-            correct = metrics.compare_files(
-                clean_path,
-                loaded_path,
-                n_jobs=n_jobs,
-                origin_csv=origin_csv,
-                row_order_invariant=row_order_invariant,
-                nrows=nrows,
-            )
-            strict_ground_truth = "legacy_clean" if correct else None
+        correct, strict_ground_truth = metrics.compare_ground_truths(
+            manifest_path,
+            loaded_path,
+            n_jobs=n_jobs,
+            origin_csv=origin_csv,
+            row_order_invariant=row_order_invariant,
+            nrows=nrows,
+        )
 
         result[f"{sut}_correct"] = int(correct)
         result[f"{sut}_wrong"] = int(not correct)

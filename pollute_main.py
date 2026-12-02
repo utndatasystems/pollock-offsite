@@ -83,13 +83,12 @@ if args.combinations and args.polluters != "csv_storm":
     parser.error("--combinations requires --polluters csv_storm")
 
 OUT_CSV_PATH = os.path.join(args.output, "csv/")
-OUT_CLEAN_PATH = os.path.join(args.output, "clean/")
 OUT_GROUND_TRUTH_PATH = os.path.join(args.output, "ground_truth/")
 OUT_PARAMETERS_PATH = os.path.join(args.output, "parameters/")
 
 def execute_polluter(file: CSVFile, polluter, new_filename=None, *args, **kwargs):
     """
-    Executes a polluter on a CSVFile object and saves the polluted file, clean file, and parameters.
+    Executes a polluter on a CSVFile object and saves the polluted file, ground truth, and parameters.
     Args:
         file: CSVFile object to pollute
         polluter: The polluter function to execute
@@ -109,7 +108,6 @@ def execute_polluter(file: CSVFile, polluter, new_filename=None, *args, **kwargs
         t.filename = new_filename
         t.xml.getroot().attrib["filename"] = new_filename
     t.write_csv(OUT_CSV_PATH)
-    t.write_clean_csv(OUT_CLEAN_PATH)
     t.write_ground_truths(OUT_GROUND_TRUTH_PATH)
     t.write_parameters(OUT_PARAMETERS_PATH)
 
@@ -131,7 +129,6 @@ def execute_polluter_combination(
         tuple(polluter.__name__ for polluter, _ in steps),
     )
     combined.write_csv(OUT_CSV_PATH)
-    combined.write_clean_csv(OUT_CLEAN_PATH)
     combined.write_ground_truths(OUT_GROUND_TRUTH_PATH)
     combined.write_parameters(OUT_PARAMETERS_PATH)
 
@@ -145,7 +142,6 @@ if args.overwrite and os.path.exists(args.output):
     shutil.rmtree(args.output)
 
 os.makedirs(OUT_CSV_PATH, exist_ok=True)
-os.makedirs(OUT_CLEAN_PATH, exist_ok=True)
 os.makedirs(OUT_GROUND_TRUTH_PATH, exist_ok=True)
 os.makedirs(OUT_PARAMETERS_PATH, exist_ok=True)
 

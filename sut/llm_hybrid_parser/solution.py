@@ -30,11 +30,9 @@ from loader import (
     finalize_dataframe,
     find_width_rejects,
     infer_repairs_with_llm,
-    load_clean_dataframe,
     load_with_duckdb,
     merge_rejects,
     rejects_to_malformed,
-    splice_clean_rows,
     write_repaired_copy,
 )
 
@@ -69,8 +67,6 @@ class TraceWriter:
 
 def parse_csv_with_validation(
     csv_input: str,
-    clean_csv: str = None,
-    cheat: bool = False,
     llm_repair: bool = True,
     llm_dialect: bool = True,
     use_clevercsv: bool = False,
@@ -92,9 +88,7 @@ def parse_csv_with_validation(
     trace.write(
         "file_start",
         path=csv_input,
-        clean_csv=clean_csv,
-        cheat=cheat,
-        llm_repair=llm_repair and not cheat,
+        llm_repair=llm_repair,
         llm_dialect=llm_dialect,
         use_clevercsv=use_clevercsv,
         use_duckdb_sniff=use_duckdb_sniff,
@@ -202,10 +196,6 @@ def parse_csv_with_validation(
     expected_columns = len(header) if has_header else infer_expected_columns(scoring_lines, dialect)
     if expected_columns == 0:
         trace.write("empty_or_unreadable_file")
-        if cheat and clean_csv:
-            clean_df = load_clean_dataframe(clean_csv)
-            trace.write("cheat_result", clean_csv=clean_csv, malformed_count=0)
-            return clean_df, []
         return pd.DataFrame(), []
     if not has_header:
         header = [f"_c{i}" for i in range(expected_columns)]
@@ -303,15 +293,6 @@ def parse_csv_with_validation(
                     trace.write("repaired_copy_remove_error", path=repaired_path, error=str(exc))
 
     result = finalize_dataframe(df, header, has_header)
-
-    if cheat and clean_csv and malformed:
-        clean_df = load_clean_dataframe(clean_csv)
-        skip_rows = dialect.preamble_rows + dialect.header_rows
-        malformed_indices = {m["line_num"] - skip_rows - 1 for m in malformed}
-        duckdb_skipped_lines = {int(r["line"]) for r in duckdb_rejects if r.get("line") is not None}
-        duckdb_skipped_indices = {line - skip_rows - 1 for line in duckdb_skipped_lines}
-        result = splice_clean_rows(result, clean_df, malformed_indices, duckdb_skipped_indices)
-        trace.write("cheat_result", clean_csv=clean_csv, malformed_count=len(malformed))
 
     trace.write(
         "file_result",

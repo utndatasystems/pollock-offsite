@@ -76,8 +76,8 @@ if [[ "$regenerate" == true ]]; then
         --overwrite
 fi
 
-if [[ ! -d "data/$dataset/csv" || ! -d "data/$dataset/clean" ]]; then
-    echo "Error: data/$dataset must contain csv/ and clean/ directories."
+if [[ ! -d "data/$dataset/csv" ]]; then
+    echo "Error: data/$dataset must contain a csv/ directory."
     exit 1
 fi
 if [[ ! -d "data/$dataset/ground_truth" ]]; then

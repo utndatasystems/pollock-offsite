@@ -305,15 +305,6 @@ class CSVFile:
 
         return rows
 
-    def write_clean_csv(self, out_path="./"):
-        """Write the legacy, single-table canonical ground truth."""
-        rows = getattr(self, "clean_rows_override", None)
-        if rows is None:
-            rows = CSVFile.clean_rows(self)
-        with open(out_path + self.filename, "w", encoding="utf8") as out:
-            writer = csv.writer(out, delimiter=",", dialect="unix")
-            writer.writerows(rows)
-
     def write_ground_truths(self, out_path="./"):
         """Write a ground-truth bundle, defaulting to the canonical clean table."""
         bundle = getattr(self, "ground_truth_bundle", None) or GroundTruthBundle.single(

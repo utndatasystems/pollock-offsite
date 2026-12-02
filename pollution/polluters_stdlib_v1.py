@@ -387,7 +387,7 @@ def changeEscapeCharacter(file: CSVFile, target_escape="\\"):
     # field boundary). We represent the escape structurally, by splitting the
     # <value> on the escape char and inserting <escape_char> elements between the
     # fragments, exactly as escaped quotes are stored. This way the serialized
-    # CSV shows the doubled character while write_clean_csv (which reads only
+    # CSV shows the doubled character while CSVFile.clean_rows (which reads only
     # <value> text) still recovers the original single character. The quotation
     # character is left untouched; its escaping is handled by the existing
     # <escape_char> elements rewritten below.

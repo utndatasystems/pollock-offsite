@@ -59,9 +59,10 @@ Alternatively, generate CSV Storm locally:
   --overwrite
 ```
 
-Each dataset contains polluted input in `csv/`, expected output in `clean/`,
-dialect metadata in `parameters/`, and alternative valid interpretations in
-`ground_truth/` where a corruption is ambiguous.
+Each dataset contains polluted input in `csv/`, dialect metadata in
+`parameters/`, and the expected output in `ground_truth/<file>/`: a
+`manifest.json` plus `primary.csv` and, where a corruption is ambiguous,
+alternative valid interpretations.
 
 
 

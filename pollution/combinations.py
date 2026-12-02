@@ -65,7 +65,6 @@ def apply_pollution_combination(
         source_rows,
         accept_origin=True,
     )
-    combined.clean_rows_override = source_rows
     combined.pollution_combination = {"pollutions": provenance}
     if filename is None:
         filename = f"combo__{'__'.join(filename_components)}.csv"

@@ -675,7 +675,6 @@ def superheader(
         for index, header in enumerate(source_rows[0])
     ]
     flattened_rows = [flattened_header, *source_rows[1:]]
-    file.clean_rows_override = flattened_rows
     file.ground_truth_bundle = GroundTruthBundle(
         tables=(
             GroundTruthTable.from_rows("primary", flattened_rows),
