@@ -53,7 +53,6 @@ Alternatively, generate CSV Storm locally:
 
 ```bash
 .venv/bin/python pollute_main.py \
-  --source ./results/source.csv \
   --output ./data/csv_storm \
   --polluters csv_storm \
   --combinations \

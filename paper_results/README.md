@@ -1,4 +1,4 @@
-# PAPER_NUMBERS — CSVStorm (camera-ready)
+# Paper results: CSV Storm (CIDR 2027 camera-ready)
 
 ### Table 1 — CSVStorm results
 
@@ -34,14 +34,12 @@
 | Qwen3.5 0.8B | 30.4 | 0.65 | 454.82 | Local | Local |
 
 ### Reproducing the full evaluation
-All outputs behind these numbers are in commit `8ab20ac36` of branch `old_models_submission_code`
-(`results/<sut>/csv_storm/`). From the repository root, this prints every metric per SUT (SuT success,
-Pollock simple/weighted, cell/record/header F1, accuracy, correct/wrong) and rewrites the summary CSVs
-in `results/`; it also lists the LLM-sniff-only hybrids, which are not part of the paper:
+The outputs behind these numbers are in `results/<sut>/csv_storm/`. From the repository root, the
+first command prints every metric per SUT (SuT success, Pollock simple/weighted, cell/record/header F1,
+accuracy, correct/wrong) and rewrites the summary CSVs in `results/`:
 
 ```bash
 python3 evaluate.py --dataset csv_storm --cached-only   # re-aggregate the stored per-file results
 python3 evaluate.py --dataset csv_storm --sut <sut>     # re-evaluate one SUT from its outputs
+python3 paper_results/make_tables.py                    # print Tables 1 and 2
 ```
-
-`evaluate.py` prints the `success` column from the commit after `8ab20ac36` on.

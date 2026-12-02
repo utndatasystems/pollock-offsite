@@ -18,11 +18,9 @@ parser = argparse.ArgumentParser()
 
 parser.add_argument(
     "--source",
-    required=True,
-    choices=[
-        "./results/source.csv",
-    ],
-    help="Path to the source CSV file to pollute",
+    required=False,
+    default="./data/csv_storm/csv/source.csv",
+    help="Path to the source CSV file to pollute (default: the CSV Storm source file)",
 )
 
 parser.add_argument(
@@ -137,6 +135,9 @@ def execute_polluter_combination(
     combined.write_ground_truths(OUT_GROUND_TRUTH_PATH)
     combined.write_parameters(OUT_PARAMETERS_PATH)
 
+# Load the source before --overwrite removes the output directory, which may contain it.
+f = CSVFile(args.source, quote_all=True)
+
 if args.overwrite and os.path.exists(args.output):
     if not os.path.isdir(args.output) or os.path.islink(args.output):
         raise ValueError(f"Refusing to overwrite non-directory output path: {args.output}")
@@ -152,8 +153,6 @@ print(f"Seeding RNG: {args.rng_seed}")
 random.seed(args.rng_seed)
 Faker.seed(args.rng_seed)
 
-
-f = CSVFile(args.source, quote_all=True)
 
 # =============================================================================
 # ORIGINAL POLLOCK 1.0 POLLUTIONS

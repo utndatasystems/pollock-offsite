@@ -109,7 +109,6 @@ ollama_api_base="${OLLAMA_API_BASE:-http://localhost:11434/v1}"
 if [[ "$regenerate" == true ]]; then
     echo "=== Regenerating data/$dataset with CSV Storm ==="
     "$python_bin" pollute_main.py \
-        --source ./results/source.csv \
         --output "./data/$dataset" \
         --polluters csv_storm \
         --combinations \

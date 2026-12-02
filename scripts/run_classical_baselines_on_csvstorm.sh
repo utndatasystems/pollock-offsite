@@ -69,7 +69,6 @@ dataset="csv_storm"
 if [[ "$regenerate" == true ]]; then
     echo "=== Regenerating data/$dataset with CSV Storm ==="
     "$python_bin" pollute_main.py \
-        --source ./results/source.csv \
         --output "./data/$dataset" \
         --polluters csv_storm \
         --combinations \

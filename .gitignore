@@ -135,12 +135,10 @@ target/
 # Code-generation sidecars hold the generated parser programs.
 !/results/code_generation_llm_*/csv_storm/loading/*.llm.jsonl
 # Run logs collected for the camera-ready numbers.
-!/PAPER_NUMBERS/logs/*.log
+!/paper_results/logs/*.log
 
 Agentic_Parsing.pdf
 Agentic_Parsing-*.pdf
 eval/CIDR_plots/*
 HuggingFace_dataset_tutorial.txt
 agentic_loading_editorial_notes.md
-CIDR_submission_results.csv
-eval/notebooks/CIDR_submission_results.csv

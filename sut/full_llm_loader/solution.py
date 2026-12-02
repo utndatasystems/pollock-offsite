@@ -214,8 +214,8 @@ def _infer_separator(csv_text: str) -> str:
 
 
 def _real_test_solution() -> None:
-    csv_path = Path(
-        "/home/neubauer/src/pollock-offsite/results/source.csv"
+    csv_path = (
+        Path(__file__).resolve().parents[2] / "data" / "csv_storm" / "csv" / "source.csv"
     )
 
     print("\nRunning full-LLM parser...")
