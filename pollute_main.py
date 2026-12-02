@@ -25,16 +25,9 @@ parser.add_argument(
 
 parser.add_argument(
     "--output",
-    required=True,
-    choices=[
-        "./data/polluted_files",
-        "./data/original_pollock_polluted_files",
-        "./data/data_gov",
-        "./data/csv_storm",
-        "./data/eurostat",
-        "./data/survey_sample",
-    ],
-    help="Root output directory for polluted files",
+    required=False,
+    default="./data/csv_storm",
+    help="Root output directory for polluted files (default: ./data/csv_storm)",
 )
 
 parser.add_argument(

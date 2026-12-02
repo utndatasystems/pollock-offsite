@@ -14,7 +14,6 @@ from evaluate_utils import (
     aggregate_system,
     evaluate_files,
     evaluate_single_file,
-    load_weights,
     result_suffix,
 )
 from sut.utils import print
@@ -48,7 +47,7 @@ def _compatible(frame: pd.DataFrame, sut: str) -> bool:
     return required.issubset(frame.columns)
 
 
-def main(default_dataset: str = "polluted_files") -> None:
+def main(default_dataset: str = "csv_storm") -> None:
     parser = argparse.ArgumentParser(
         description="Calculate Pollock similarity metrics and strict accuracy together."
     )
@@ -82,8 +81,6 @@ def main(default_dataset: str = "polluted_files") -> None:
         for candidate in (
             f"data/{args.dataset}/csv/source.csv",
             f"data/{args.dataset}/source.csv",
-            "data/polluted_files/csv/source.csv",
-            "data/polluted_files/source.csv",
         ):
             if os.path.exists(candidate):
                 origin_csv = candidate
@@ -102,7 +99,6 @@ def main(default_dataset: str = "polluted_files") -> None:
         if filename.endswith(".csv")
     )
     suffix = result_suffix(origin_csv, args.row_order_invariant)
-    weights = load_weights(args.dataset)
     aggregate_rows = []
     system_frames = []
 
@@ -137,7 +133,7 @@ def main(default_dataset: str = "polluted_files") -> None:
             )
             continue
         aggregate_rows.append(
-            {"sut": sut, **aggregate_system(frame, sut, args.dataset, weights)}
+            {"sut": sut, **aggregate_system(frame, sut)}
         )
         system_frames.append(frame.set_index("file"))
 
@@ -154,8 +150,8 @@ def main(default_dataset: str = "polluted_files") -> None:
     ordered = [sut for sut in SUT_ORDER if sut in aggregate.index]
     ordered.extend(sut for sut in aggregate.index if sut not in SUT_ORDER)
     display_columns = [
-        "success", "pollock_simple", "pollock_weighted", "cell_f1", "record_f1",
-        "header_f1", "accuracy", "weighted_accuracy", "correct", "wrong",
+        "success", "pollock_simple", "cell_f1", "record_f1",
+        "header_f1", "accuracy", "correct", "wrong",
     ]
     print(
         "\n",

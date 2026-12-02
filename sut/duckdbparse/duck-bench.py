@@ -24,7 +24,7 @@ parser.add_argument(
 args = parser.parse_args()
 
 sut = 'duckdbparse_strict' if args.strict else 'duckdbparse'
-DATASET = os.environ.get('DATASET', 'polluted_files')
+DATASET = os.environ.get('DATASET', 'csv_storm')
 IN_DIR = f'data/{DATASET}/csv/'
 PARAM_DIR = f'data/{DATASET}/parameters'
 OUT_DIR = f'results/{sut}/{DATASET}/loading/'

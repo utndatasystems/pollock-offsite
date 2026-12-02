@@ -13,7 +13,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def _default_llm_cache_dir() -> Path:
-    dataset = os.environ.get("DATASET", "polluted_files")
+    dataset = os.environ.get("DATASET", "csv_storm")
     return REPO_ROOT / "results" / "full_llm_loader" / dataset / "llm_cache"
 
 

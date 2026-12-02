@@ -35,7 +35,7 @@
 
 ### Reproducing the full evaluation
 The outputs behind these numbers are in `results/<sut>/csv_storm/`. From the repository root, the
-first command prints every metric per SUT (SuT success, Pollock simple/weighted, cell/record/header F1,
+first command prints every metric per SUT (SuT success, Pollock score, cell/record/header F1,
 accuracy, correct/wrong) and rewrites the summary CSVs in `results/`:
 
 ```bash

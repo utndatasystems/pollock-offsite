@@ -136,7 +136,7 @@ if USE_CLEVERCSV:
     sut += '_clevercsv' if LLM_DIALECT else '_clevercsv_only'
 elif USE_DUCKDB_SNIFF:
     sut += '_duckdb' if LLM_DIALECT else '_duckdb_only'
-DATASET = os.environ.get('DATASET', 'polluted_files')
+DATASET = os.environ.get('DATASET', 'csv_storm')
 IN_DIR = join(REPO_ROOT, 'data', DATASET, 'csv')
 OUT_DIR = join(REPO_ROOT, 'results', sut, DATASET, 'loading')
 TIME_DIR = join(REPO_ROOT, 'results', sut, DATASET)

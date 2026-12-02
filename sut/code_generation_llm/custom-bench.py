@@ -82,7 +82,7 @@ if args.model:
     sut = f'code_generation_llm_{_model_slug}'
 else:
     sut = 'code_generation_llm'
-DATASET = os.environ.get('DATASET', 'polluted_files')
+DATASET = os.environ.get('DATASET', 'csv_storm')
 IN_DIR = join(REPO_ROOT, 'data', DATASET, 'csv')
 OUT_DIR = join(REPO_ROOT, 'results', sut, DATASET, 'loading')
 TIME_DIR = join(REPO_ROOT, 'results', sut, DATASET)

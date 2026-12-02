@@ -85,7 +85,7 @@ sut = 'full_llm_loader_naive'
 if args.model:
     model_slug = re.sub(r'[^a-z0-9]+', '_', args.model.lower()).strip('_')
     sut += f'_{model_slug}'
-DATASET = os.environ.get('DATASET', 'polluted_files')
+DATASET = os.environ.get('DATASET', 'csv_storm')
 IN_DIR = join(REPO_ROOT, 'data', DATASET, 'csv')
 OUT_DIR = join(REPO_ROOT, 'results', sut, DATASET, 'loading')
 TIME_DIR = join(REPO_ROOT, 'results', sut, DATASET)

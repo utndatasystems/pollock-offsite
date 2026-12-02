@@ -10,6 +10,8 @@
 #   --keep-llm-results Keep existing LLM parser outputs (avoids paid calls) while
 #                      still overwriting the classical SUT outputs.
 #   --skip-local       Skip the local Ollama model (Qwen); run only the remote models.
+#   --local-only       Run only the local Ollama model (Qwen): no baselines, no remote
+#                      models, no API key or --confirm-cost needed.
 #   --verbose          Print hybrid- and full-agentic-parser LLM prompts/responses.
 #   --confirm-cost     Confirm the potentially large paid LLM matrix.
 #   -h, --help         Show this help.
@@ -38,9 +40,10 @@ keep_llm_results=false
 verbose=false
 confirm_cost=false
 skip_local=false
+local_only=false
 
 usage() {
-    sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 while [[ $# -gt 0 ]]; do
@@ -56,6 +59,9 @@ while [[ $# -gt 0 ]]; do
             ;;
         --skip-local)
             skip_local=true
+            ;;
+        --local-only)
+            local_only=true
             ;;
         --verbose)
             verbose=true
@@ -76,7 +82,12 @@ while [[ $# -gt 0 ]]; do
     shift
 done
 
-if [[ "$confirm_cost" != true ]]; then
+if [[ "$local_only" == true && "$skip_local" == true ]]; then
+    echo "Error: --local-only and --skip-local cannot be used together."
+    exit 2
+fi
+
+if [[ "$confirm_cost" != true && "$local_only" != true ]]; then
     echo "Error: this matrix can make thousands of paid LLM calls."
     echo "Rerun with --confirm-cost after reviewing the configured models."
     exit 1
@@ -91,7 +102,7 @@ if [[ -z "$python_bin" ]]; then
     fi
 fi
 
-if [[ -z "${OPENAI_API_KEY:-}" || "$OPENAI_API_KEY" == "YOUR_OPENAI_API_KEY" ]]; then
+if [[ "$local_only" != true ]] && [[ -z "${OPENAI_API_KEY:-}" || "$OPENAI_API_KEY" == "YOUR_OPENAI_API_KEY" ]]; then
     echo "Error: export a real OPENAI_API_KEY for the remote GPT model runs."
     echo "Example: export OPENAI_API_KEY=\"sk-...\""
     exit 1
@@ -102,6 +113,9 @@ remote_models=("gpt-5.4-mini" "gpt-5.6-sol" "gpt-5.6-luna")
 local_models=("qwen3.5:0.8b")
 if [[ "$skip_local" == true ]]; then
     local_models=()
+fi
+if [[ "$local_only" == true ]]; then
+    remote_models=()
 fi
 remote_openai_endpoint="${OPENAI_ENDPOINT:-https://api.openai.com/v1/chat/completions}"
 ollama_api_base="${OLLAMA_API_BASE:-http://localhost:11434/v1}"
@@ -241,18 +255,24 @@ run_llm_model() {
 
 echo "=== Configuration ==="
 echo "Dataset:       $dataset"
-echo "Remote models: ${remote_models[*]}"
+echo "Remote models: ${remote_models[*]:-none (--local-only)}"
 echo "Local models:  ${local_models[*]:-none (--skip-local)} (Ollama: $ollama_api_base)"
 echo "LLM methods:   hybrid/DuckDB-sniffer code-generation full-agentic"
-echo "Other SUTs:    duckdbauto_strict duckdbparse pandas clevercs pycsv"
+if [[ "$local_only" == true ]]; then
+    echo "Other SUTs:    none (--local-only)"
+else
+    echo "Other SUTs:    duckdbauto_strict duckdbparse pandas clevercs pycsv"
+fi
 echo "Python:        $python_bin"
 echo "Remote API:    $remote_openai_endpoint"
 
-run_classical_sut "DuckDB Auto" "duckdbauto_strict" "sut/duckdbauto/duck-bench.py" --strict
-run_classical_sut "DuckDB Explicit" "duckdbparse" "sut/duckdbparse/duck-bench.py"
-run_classical_sut "pandas" "pandas" "sut/pandas/panda.py"
-run_classical_sut "CleverCSV" "clevercs" "sut/clevercs/clevercs.py"
-run_classical_sut "Python CSV" "pycsv" "sut/pycsv/pycsv.py"
+if [[ "$local_only" != true ]]; then
+    run_classical_sut "DuckDB Auto" "duckdbauto_strict" "sut/duckdbauto/duck-bench.py" --strict
+    run_classical_sut "DuckDB Explicit" "duckdbparse" "sut/duckdbparse/duck-bench.py"
+    run_classical_sut "pandas" "pandas" "sut/pandas/panda.py"
+    run_classical_sut "CleverCSV" "clevercs" "sut/clevercs/clevercs.py"
+    run_classical_sut "Python CSV" "pycsv" "sut/pycsv/pycsv.py"
+fi
 
 for model in "${remote_models[@]}"; do
     run_llm_model "openai" "$model"

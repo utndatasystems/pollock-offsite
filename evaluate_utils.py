@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-import json
 import os
-import re
 import traceback
 import warnings
 from typing import Iterable
@@ -29,18 +27,6 @@ POLLOCK_MEASURES = (
     "cell_f1",
 )
 SIMILARITY_MEASURES = POLLOCK_MEASURES[1:]
-SUB_MEASURES = {
-    "table": r"file_double.*|file_header.*|file_no.*|file_one.*|file_multi.*|file_preamble.*",
-    "inconsistent": r"%row_less.*|row_more",
-    "structural": r"file_field.*|row_field.*|file_quote.*|file_record_delimiter.*|row_extra_quote.*|file_escape.*",
-}
-
-
-def load_weights(dataset: str) -> dict[str, float]:
-    if dataset != "polluted_files" or not os.path.exists("pollock_weights.json"):
-        return {}
-    with open("pollock_weights.json", encoding="utf-8") as handle:
-        return json.load(handle)
 
 
 def result_suffix(origin_csv: str | None, row_order_invariant: bool) -> str:
@@ -197,14 +183,8 @@ def evaluate_files(
     return frame
 
 
-def aggregate_system(
-    frame: pd.DataFrame,
-    sut: str,
-    dataset: str,
-    weights: dict[str, float] | None = None,
-) -> dict:
+def aggregate_system(frame: pd.DataFrame, sut: str) -> dict:
     """Aggregate one SUT's combined per-file results."""
-    weights = weights or {}
     aggregate = {
         measure: float(frame[f"{sut}_{measure}"].mean())
         for measure in POLLOCK_MEASURES
@@ -216,37 +196,5 @@ def aggregate_system(
         aggregate["correct"] / len(frame) if len(frame) else 0.0
     )
 
-    row_weights = [float(weights.get(name, 1.0)) for name in frame["file"]]
-    total_weight = sum(row_weights)
-    aggregate["weighted_accuracy"] = (
-        sum(
-            weight * int(correct)
-            for weight, correct in zip(row_weights, frame[f"{sut}_correct"])
-        )
-        / total_weight
-        if total_weight
-        else 0.0
-    )
-    aggregate["pollock_weighted"] = (
-        sum(
-            weight
-            * sum(float(row[f"{sut}_{measure}"]) for measure in POLLOCK_MEASURES)
-            for weight, (_, row) in zip(row_weights, frame.iterrows())
-        )
-        / total_weight
-        if total_weight
-        else 0.0
-    )
     aggregate["score"] = aggregate["correct"]
-
-    if dataset == "polluted_files":
-        for subset, pattern in SUB_MEASURES.items():
-            selected = frame[
-                frame["file"].map(lambda name: bool(re.search(pattern, name)))
-            ]
-            for measure in ("success", "header_f1", "record_f1", "cell_f1"):
-                aggregate[f"{subset}_{measure}"] = float(
-                    selected[f"{sut}_{measure}"].mean()
-                )
-
     return aggregate

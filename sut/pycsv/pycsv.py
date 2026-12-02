@@ -18,7 +18,7 @@ parser.add_argument(
 args = parser.parse_args()
 
 sut = 'pycsv'
-DATASET = os.environ.get('DATASET', 'polluted_files')
+DATASET = os.environ.get('DATASET', 'csv_storm')
 IN_DIR = f'data/{DATASET}/csv/'
 OUT_DIR = f'results/{sut}/{DATASET}/loading/'
 TIME_DIR = f'results/{sut}/{DATASET}/'
