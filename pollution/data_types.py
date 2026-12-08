@@ -1,7 +1,7 @@
+import datetime
 import sys
 import warnings
 from dateutil.parser._parser import UnknownTimezoneWarning
-from pollution import timeparser #This module is not working on windows
 from price_parser import Price
 
 warnings.simplefilter(action='ignore', category=UnknownTimezoneWarning)
@@ -31,6 +31,30 @@ class customDateParserInfo(dateutil.parser.parserinfo):
     JUMP = [' ', '.', ',', ';', '-', '/', "'"]
 
 
+# Clock times: hours, optionally minutes and seconds, separated by ":" or a
+# single space, optionally followed by "h" or " h". Formats are tried in order.
+_TIME_FORMATS = (
+    "%H", "%H%M", "%H%M%S",
+    "%H:%M", "%H:%M:%S",
+    "%H %M", "%H %M %S",
+    "%Hh", "%H h", "%H%Mh", "%H%M h",
+    "%H:%Mh", "%H:%M h", "%H:%M:%Sh", "%H:%M:%S h",
+)
+
+
+def parse_time(val):
+    """Parse a clock time to a datetime.time; raise ValueError otherwise."""
+    # strptime would also accept runs of whitespace and an upper-case "H".
+    if not val or "  " in val or any(not (c.isdecimal() or c in ": h") for c in val):
+        raise ValueError(f"couldn't parse {val!r} as time")
+    for fmt in _TIME_FORMATS:
+        try:
+            return datetime.datetime.strptime(val, fmt).time()
+        except ValueError:
+            pass
+    raise ValueError(f"couldn't parse {val!r} as time")
+
+
 def parse_cell(val, strip_comma=False):
     """ If stripping comma, strips comma to recognize integers, otherwise transforms them into full stops for floating points.
     """
@@ -56,7 +80,7 @@ def parse_cell(val, strip_comma=False):
     except ValueError:
         pass
     try:
-        timeparser.parsetime(val)
+        parse_time(val)
         return CellType.TIME
     except ValueError:
         pass
@@ -100,7 +124,7 @@ def normalize_cell(cell):
     elif typ == CellType.DATE:
         return str(dateutil.parser.parse(val, parserinfo=customDateParserInfo()))
     elif typ == CellType.TIME:
-        return str(timeparser.parsetime(val))
+        return str(parse_time(val))
     elif typ == CellType.CURRENCY:
         price = Price.fromstring(val)
         return price.currency+str(price.amount_float)
