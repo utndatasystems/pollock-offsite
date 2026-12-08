@@ -2,6 +2,12 @@ MIT License
 
 Copyright (c) 2026 The authors of "Agentic Parsing: Reading CSV Files the Way Humans Do"
 
+Parts of this repository (the pollution generator in `pollution/` and the Pollock metrics used by `evaluate.py`) are derived from Pollock (https://github.com/HPI-Information-Systems/Pollock), which is also licensed under the MIT License:
+
+Copyright (c) 2022 Gerardo Vitagliano
+
+The following MIT License terms apply to both the original and derived code.
+
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights
