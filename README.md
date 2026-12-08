@@ -135,6 +135,11 @@ recall, and F1 values for headers, records, and cells. Its maximum is 10.
 | GPT-5.4 Mini | 68.1 | 1.85 | 387.23 | 0.0024 | 0.5621 |
 | Qwen3.5 0.8B | 30.4 | 0.65 | 454.82 | Local | Local |
 
+Costs are computed from the recorded token counts at the list prices in effect just before July 30, 2026 (USD per 1M input / cached input / output tokens): GPT-5.6 Sol 5.00 / 0.50 / 30.00, GPT-5.6 Luna 1.00 / 0.10 / 6.00, GPT-5.4 Mini 0.75 / 0.075 / 4.50. Model names and prices reflect the time of the paper and may have changed since.
+
+Qwen3.5 0.8B was run on an RTX PRO 6000 Blackwell.
+
+
 ### Reproducing the full evaluation
 The outputs behind these numbers are in `results/<sut>/csv_storm/`. From the repository root, the
 first command prints every metric per SUT (SuT success, Pollock score, cell/record/header F1,
