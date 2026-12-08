@@ -1,6 +1,6 @@
 """Print Tables 1 and 2 of the paper from the stored CSV Storm results.
 
-Run from anywhere:  python paper_results/make_tables.py
+Run from anywhere:  python scripts/make_tables.py
 """
 from pathlib import Path
 
