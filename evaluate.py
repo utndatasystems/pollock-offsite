@@ -20,10 +20,7 @@ from sut.utils import print
 
 load_dotenv()
 
-SUT_ORDER = [
-    "clevercs", "csvcommons", "opencsv", "pandas", "duckdbparse",
-    "duckdbauto", "pycsv", "rcsv", "univocity", "mysql", "postgres", "sqlite",
-]
+SUT_ORDER = ["clevercs", "pandas", "duckdbparse", "duckdbauto_strict", "pycsv"]
 
 
 def _systems(result_root: str, dataset: str) -> list[str]:
