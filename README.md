@@ -1,6 +1,6 @@
 # Agentic Parsing
 
-Companion repository to the CIDR 2027 Paper by Neubauer et al.. 
+Companion repository to the CIDR 2027 Paper by Neubauer et al.
 
 This repository includes conventional CSV parsers as well as three LLM-based parsing architectures: hybrid parsing, full agentic parsing, and custom parser-code generation.
 
