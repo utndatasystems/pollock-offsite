@@ -1,7 +1,7 @@
 """Draw the paper's accuracy heatmap (systems x pollution categories) from results/.
 
-Run from anywhere:  python eval/make_heatmap.py
-Writes eval/CIDR_plots/error_heatmap.png.
+Run from anywhere:  python scripts/make_heatmap.py
+Writes figures/error_heatmap.png.
 """
 import re
 import sys
@@ -21,7 +21,7 @@ sys.path.insert(0, str(REPO_ROOT))
 from pollution import polluters_stdlib_v1 as v1  # noqa: E402
 from pollution import polluters_stdlib_v2 as v2  # noqa: E402
 
-OUTPUT = REPO_ROOT / "eval" / "CIDR_plots" / "error_heatmap.png"
+OUTPUT = REPO_ROOT / "figures" / "error_heatmap.png"
 
 SUTS = [
     ("llm_hybrid_parser_gpt_5_6_sol_duckdb", "Hybrid Parser (GPT-5.6 Sol)"),
