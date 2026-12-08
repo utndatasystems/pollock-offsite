@@ -1,0 +1,41 @@
+cff-version: 1.2.0
+message: "If you use this software or the CSV Storm benchmark, please cite the paper below."
+title: "Agentic Parsing: Reading CSV Files the Way Humans Do"
+type: software
+license: MIT
+authors: &authors
+  - given-names: Luisa
+    family-names: Neubauer
+  - given-names: Robin
+    family-names: Sternberg
+  - given-names: Jan
+    family-names: Kossmann
+  - given-names: Mihail
+    family-names: Stoian
+  - given-names: Andreas
+    family-names: Zimmerer
+  - given-names: Dominik
+    family-names: Horn
+  - given-names: Pascal
+    family-names: Pfeil
+  - given-names: Varun
+    family-names: Pandey
+  - given-names: Johannes
+    family-names: Thürauf
+  - given-names: Alexander
+    name-particle: van
+    family-names: Renen
+  - given-names: Andreas
+    family-names: Kipf
+preferred-citation:
+  type: conference-paper
+  title: "Agentic Parsing: Reading CSV Files the Way Humans Do"
+  authors: *authors
+  collection-title: "Proceedings of the 17th Conference on Innovative Data Systems Research (CIDR)"
+  conference:
+    name: "17th Conference on Innovative Data Systems Research (CIDR)"
+    city: Amsterdam
+    country: NL
+  publisher:
+    name: "www.cidrdb.org"
+  year: 2027
