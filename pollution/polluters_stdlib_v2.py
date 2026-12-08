@@ -226,7 +226,6 @@ def extremelyLongFields(
     #Instead of creating a new random string, take the original content and repeat it until it reaches the desired length
     original_content = pb.getCell(file, row, col)
 
-    #TODO: Strip original content such that we don't run into escaping problems.
     new_content = (original_content * (length // len(original_content) + 1))[:length]
     
     pb.changeCell(
@@ -566,8 +565,6 @@ def typeAmbiguity(file: CSVFile):
     Adds rows containing ambiguous nulls, booleans, decimals, dates, and currencies. Examples include:["$20", "20 EUR", "unknown", "zero"],
     """
     print("USE WITH CAUTION: this may break csv. Maybe create new csv altogether to test this?")
-
-    #TODO in column price in source.csv, use 25.55 Dollars instead of $25.55 
 
     _set_polluted_filename(file, "file_type_ambiguity_row.csv")
 

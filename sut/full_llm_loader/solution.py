@@ -22,8 +22,6 @@ except ImportError:
 
 OutputFormat = Literal["fixed_csv", "reconstruction_json"]
 
-#TODO: implement a fucntion to time the llm query. Also, is there a way to save the cost of the llm query?
-#TODO: print statement to see if it is being executing with OpenAI or OLLAMA
 def parse_csv(
     csv_path: str | Path,
     nrows: int | None = None,

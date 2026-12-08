@@ -29,6 +29,8 @@ Required environment variables and hosting
   - `OPENAI_API_KEY`: Key for OpenAI endpoint
   - `OLLAMA_API_BASE`: local Ollama API base. Needs Qwen3.5 0.8B hosted. (see further instructions below, default: http://localhost:11434/v1)
 
+Running the following scripts overwrites the stored paper outputs in ```results/```.
+
 **!WILL INCUR MONETARY COST FROM API CALLS!**
 
 ```

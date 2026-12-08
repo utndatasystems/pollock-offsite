@@ -160,7 +160,6 @@ class Endian:
         middle=('month', 'day', 'year')
     )
 
-    # TODO: in try_hard-mode all endian-modes should be checked.
     @property
     def options(self):
         """
@@ -211,7 +210,6 @@ class Endian:
         # unix's date-command.
         # (Mind that this won't work if date +%x returns a datestring with a
         # two-digit-year.)
-        # TODO: find a more solid way (which could also regard 'middle')
         popen = subprocess.Popen(
             shlex.split('date +%x'),
             stdout=subprocess.PIPE)
@@ -363,7 +361,6 @@ class BaseFormats(list):
         :type allow_no_sep:         bool
         :type figures:              list
         """
-        # TODO: overwork the concept of config: use **kwargs and check the dict
         if seps: cls.SEPS = seps
         if not cls.isnone(allow_no_sep): cls.ALLOW_NO_SEP = allow_no_sep
         if not cls.isnone(use_formats): cls.USE_FORMATS = use_formats
@@ -404,7 +401,6 @@ class BaseFormats(list):
         """
 
     def _get_sformats(self):
-        # TODO: rework this...
         formats = list()
         for l in self._sformats:
             l += [[str()] for x in range(7 - len(l))]
@@ -908,7 +904,6 @@ class DatetimeFormats(BaseFormats):
 
         for d, s, t in self._pairs:
             try:
-                # TODO: make the order of date and time configurable
                 df = DateFormats(d)
                 tf = TimeFormats(t)
             except ValueError:
@@ -930,7 +925,6 @@ class DatetimeFormats(BaseFormats):
         for s in self._seps:
             formats += [s.join((d, t)) for d in date_fmt for t in time_fmt]
         if self._allow_no_sep:
-            # TODO: warrant that no sformats are included
             self._date_config['allow_no_sep'] = True
             self._time_config['allow_no_sep'] = True
             self._date_config['seps'] = list()
@@ -1035,7 +1029,6 @@ def parsedatetime(string, formats=list(), today=None):
 
 
 def parsetimedelta(string, key='weeks'):
-    # TODO: rework the key-word-docstring-part.
     """
     Parse a string to a :class:`datetime.timedelta`-object.
 
