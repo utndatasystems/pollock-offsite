@@ -3,6 +3,7 @@ message: "If you use this software or the CSV Storm benchmark, please cite the p
 title: "Agentic Parsing: Reading CSV Files the Way Humans Do"
 type: software
 license: MIT
+repository-code: "https://github.com/utndatasystems/agentic-parsing"
 authors: &authors
   - given-names: Luisa
     family-names: Neubauer
