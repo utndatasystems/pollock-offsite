@@ -22,30 +22,10 @@ LLM_CACHE_VERSION = 1
 _LAST_LLM_COST_RECORD: dict | None = None
 
 DEFAULT_MODEL_PRICES_USD_PER_1M = {
-    "gpt-4o": {
-        "input": 2.50,
-        "cached_input": 1.25,
-        "output": 10.00,
-    },
-    "gpt-4o-mini": {
-        "input": 0.15,
-        "cached_input": 0.075,
-        "output": 0.60,
-    },
-    "gpt-5.4": {
-        "input": 2.50,
-        "cached_input": 0.25,
-        "output": 15.00,
-    },
     "gpt-5.4-mini": {
         "input": 0.75,
         "cached_input": 0.075,
         "output": 4.50,
-    },
-    "gpt-5.5": {
-        "input": 5.00,
-        "cached_input": 0.50,
-        "output": 30.00,
     },
     "gpt-5.6-sol": {
         "input": 5.00,
